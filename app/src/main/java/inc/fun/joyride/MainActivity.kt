@@ -372,14 +372,14 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun chooseLanguage() {
-        val tags = listOf("ko", "en")
-        val selected = if (getString(R.string.dictation_locale) == "ko-KR") 0 else 1
+        val languages = linkedMapOf("en" to "English", "ko" to "한국어")
+        val selected = languages.keys.indexOf(getString(R.string.dictation_locale).substringBefore('-'))
         dialog = AlertDialog.Builder(this)
             .setTitle(R.string.choose_language)
-            .setSingleChoiceItems(arrayOf("한국어", "English"), selected) { picker, index ->
+            .setSingleChoiceItems(languages.values.toTypedArray(), selected) { picker, index ->
                 picker.dismiss()
                 getSystemService(android.app.LocaleManager::class.java)!!.applicationLocales =
-                    android.os.LocaleList.forLanguageTags(tags[index])
+                    android.os.LocaleList.forLanguageTags(languages.keys.elementAt(index))
             }
             .setNegativeButton(R.string.cancel, null)
             .show()

@@ -2,13 +2,13 @@
 
 **English** · [한국어](README.ko.md)
 
-**[Download Joyride 0.1.55 for Android (APK)](https://github.com/rellik82-MGK/Joyride-KR/releases/download/v0.1.55/Joyride-0.1.55-release.apk)** · [Release notes](https://github.com/rellik82-MGK/Joyride-KR/releases/tag/v0.1.55) · [SHA-256](https://github.com/rellik82-MGK/Joyride-KR/releases/download/v0.1.55/Joyride-0.1.55-release.apk.sha256)
+**[Download Joyride 0.1.56 for Android (APK)](https://github.com/rellik82-MGK/Joyride-KR/releases/download/v0.1.56/Joyride-0.1.56-release.apk)** · [Release notes](https://github.com/rellik82-MGK/Joyride-KR/releases/tag/v0.1.56) · [SHA-256](https://github.com/rellik82-MGK/Joyride-KR/releases/download/v0.1.56/Joyride-0.1.56-release.apk.sha256)
 
 Open the downloaded APK on your Android phone and tap **Install** or **Update**. If prompted, allow installation from the browser or file manager you used. Android requires the same signing certificate to update an existing app. A build from another distributor may have a different signature. Uninstalling it clears its local data.
 
 **Speak a command, then let Joyride work with the microphone off.** Google speech recognition turns your words into text. Joyride sends the command and your shared screen to Skydive so it can navigate Android apps.
 
-Version **0.1.55** · Android 13 or later · 32-bit and 64-bit ARM · Signed APK and source code
+Version **0.1.56** · Android 13 or later · 32-bit and 64-bit ARM · Signed APK and source code
 
 This is an unofficial modification of [fundotinc/joyride](https://github.com/fundotinc/joyride/tree/a4afc71f01ec98d5f09ac5f3c7927a62e9ee77b6). It is maintained independently of the original developers and OpenAI.
 

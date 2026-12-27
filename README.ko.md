@@ -2,7 +2,7 @@
 
 [English](README.md) · **한국어**
 
-**[Android용 Joyride 0.1.55 APK 바로 다운로드](https://github.com/rellik82-MGK/Joyride-KR/releases/download/v0.1.55/Joyride-0.1.55-release.apk)** · [릴리즈 안내](https://github.com/rellik82-MGK/Joyride-KR/releases/tag/v0.1.55) · [SHA-256](https://github.com/rellik82-MGK/Joyride-KR/releases/download/v0.1.55/Joyride-0.1.55-release.apk.sha256)
+**[Android용 Joyride 0.1.56 APK 바로 다운로드](https://github.com/rellik82-MGK/Joyride-KR/releases/download/v0.1.56/Joyride-0.1.56-release.apk)** · [릴리즈 안내](https://github.com/rellik82-MGK/Joyride-KR/releases/tag/v0.1.56) · [SHA-256](https://github.com/rellik82-MGK/Joyride-KR/releases/download/v0.1.56/Joyride-0.1.56-release.apk.sha256)
 
 안드로이드 폰에서 내려받은 APK를 열고 **설치** 또는 **업데이트**를 누르세요. 설치 권한을 요청하면 방금 사용한 브라우저나 파일 관리자의 설치를 허용하세요. 다른 배포처에서 받은 Joyride는 서명이 달라 업데이트가 안 될 수 있습니다. 기존 앱을 삭제하면 기기에 저장된 앱 데이터도 지워집니다.
 
@@ -20,13 +20,13 @@
 
 [fundotinc/joyride](https://github.com/fundotinc/joyride/tree/a4afc71f01ec98d5f09ac5f3c7927a62e9ee77b6)를 기반으로 만든 비공식 수정판입니다. OpenAI 및 원작자의 공식 배포판과 별개로 관리합니다.
 
-**버전 0.1.55** · Android 13 이상 · ARM 32/64비트 · 서명된 APK 및 소스 코드
+**버전 0.1.56** · Android 13 이상 · ARM 32/64비트 · 서명된 APK 및 소스 코드
 
 ## 주요 기능
 
 | 기능 | 동작 |
 | --- | --- |
-| 언어 선택 | **⋯ → 언어**에서 한국어 또는 English를 선택합니다. 앱 화면과 Google 받아쓰기 언어가 함께 바뀌고, 선택한 언어는 앱을 다시 열어도 유지됩니다. |
+| 언어 선택 | **⋯ → 언어**에서 English 또는 한국어를 선택합니다. 앱 화면과 Google 받아쓰기 언어가 함께 바뀌고, 선택한 언어는 앱을 다시 열어도 유지됩니다. |
 | 한 번씩 받아쓰기 | Google 음성 인식으로 한국어 또는 영어 명령을 받아씁니다. 인식이 끝나면 별도의 실행 버튼 없이 명령을 전송합니다. |
 | 전원 버튼으로 시작 | 지원 기기에서 기본 디지털 어시스턴트로 지정하면 길게 눌러 화면 상단의 작은 받아쓰기 창을 엽니다. |
 | 말이 끝날 때까지 대기 | 상단 창은 2초, 앱 안에서는 5초를 기준으로 기다립니다. 인식 결과와 발화 종료 신호를 기준으로 계산하므로 기기와 인식 엔진에 따라 실제 시간이 달라질 수 있습니다. |
