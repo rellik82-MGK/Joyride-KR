@@ -1,6 +1,6 @@
 # Joyride KR for Android
 
-[한국어](README.md) · **English**
+**English** · [한국어](README.ko.md)
 
 **[Download Joyride 0.1.55 for Android (APK)](https://github.com/rellik82-MGK/Joyride-KR/releases/download/v0.1.55/Joyride-0.1.55-release.apk)** · [Release notes](https://github.com/rellik82-MGK/Joyride-KR/releases/tag/v0.1.55) · [SHA-256](https://github.com/rellik82-MGK/Joyride-KR/releases/download/v0.1.55/Joyride-0.1.55-release.apk.sha256)
 

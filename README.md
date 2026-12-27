@@ -1,103 +1,81 @@
-# Joyride KR · Android 한국어·영어 수정판
+# Joyride KR for Android
 
-**한국어** · [English](README.en.md)
+**English** · [한국어](README.ko.md)
 
-**[Android용 Joyride 0.1.55 APK 바로 다운로드](https://github.com/rellik82-MGK/Joyride-KR/releases/download/v0.1.55/Joyride-0.1.55-release.apk)** · [릴리즈 안내](https://github.com/rellik82-MGK/Joyride-KR/releases/tag/v0.1.55) · [SHA-256](https://github.com/rellik82-MGK/Joyride-KR/releases/download/v0.1.55/Joyride-0.1.55-release.apk.sha256)
+**[Download Joyride 0.1.55 for Android (APK)](https://github.com/rellik82-MGK/Joyride-KR/releases/download/v0.1.55/Joyride-0.1.55-release.apk)** · [Release notes](https://github.com/rellik82-MGK/Joyride-KR/releases/tag/v0.1.55) · [SHA-256](https://github.com/rellik82-MGK/Joyride-KR/releases/download/v0.1.55/Joyride-0.1.55-release.apk.sha256)
 
-안드로이드 폰에서 내려받은 APK를 열고 **설치** 또는 **업데이트**를 누르세요. 설치 권한을 요청하면 방금 사용한 브라우저나 파일 관리자의 설치를 허용하세요. 다른 배포처에서 받은 Joyride는 서명이 달라 업데이트가 안 될 수 있습니다. 기존 앱을 삭제하면 기기에 저장된 앱 데이터도 지워집니다.
+Open the downloaded APK on your Android phone and tap **Install** or **Update**. If prompted, allow installation from the browser or file manager you used. Android requires the same signing certificate to update an existing app. A build from another distributor may have a different signature. Uninstalling it clears its local data.
 
-**명령할 때만 음성을 받아쓰고, Skydive에는 텍스트 명령을 보냅니다.** Android를 말로 조작하는 편리함을 유지하면서 실시간 음성 대화에 쓰이는 오디오 토큰을 아끼기 위해 이렇게 만들었습니다.
+**Speak a command, then let Joyride work with the microphone off.** Google speech recognition turns your words into text. Joyride sends the command and your shared screen to Skydive so it can navigate Android apps.
 
-## 왜 명령할 때만 마이크를 켜나요?
+Version **0.1.55** · Android 13 or later · 32-bit and 64-bit ARM · Signed APK and source code
 
-예를 들어 “설정에서 화면 자동 꺼짐 시간을 찾아줘”라고 한 번 말하면, Joyride가 메뉴를 찾는 동안에는 더 말할 필요가 없습니다. 그래서 명령을 받는 단계와 화면을 조작하는 단계를 분리했습니다.
+This is an unofficial modification of [fundotinc/joyride](https://github.com/fundotinc/joyride/tree/a4afc71f01ec98d5f09ac5f3c7927a62e9ee77b6). It is maintained independently of the original developers and OpenAI.
 
-1. **말할 때** 전원 버튼을 길게 누르거나 앱에서 시작을 누르면 Google 음성 인식이 선택한 언어의 음성을 텍스트로 바꿉니다.
-2. **실행할 때** 받아쓰기를 끝내고 변환한 문장을 채팅 명령처럼 자동으로 보냅니다. Skydive에는 마이크 음성을 보내지 않고, 공유 화면을 보며 작업을 이어갑니다.
-3. **다음 명령이 있을 때** 사용자가 다시 받아쓰기를 켭니다. 연결 후 추가 명령이나 조작이 8초간 없으면 화면 공유와 Joyride 작업을 종료해 불필요한 대기도 줄입니다.
+## Why use dictation?
 
-이 방식으로 줄이려는 것은 **실시간 음성 입력에 드는 토큰**입니다. 텍스트 명령 처리와 화면 분석에는 여전히 사용량이 발생할 수 있습니다. 실제 절감량은 작업에 따라 달라지며 별도로 측정하지 않았습니다.
+Try saying “Find the screen timeout setting.” Once you finish speaking, the microphone can turn off while Joyride looks through Settings.
 
-[fundotinc/joyride](https://github.com/fundotinc/joyride/tree/a4afc71f01ec98d5f09ac5f3c7927a62e9ee77b6)를 기반으로 만든 비공식 수정판입니다. OpenAI 및 원작자의 공식 배포판과 별개로 관리합니다.
+1. **Speak once.** Tap **Start** or use the digital assistant shortcut. Google transcribes your command in Korean or English.
+2. **Let Joyride work.** Joyride submits the transcript automatically. It shares your screen with Skydive without streaming microphone audio to it.
+3. **Speak again when needed.** Start another dictation for a follow-up. Once connected, Joyride ends sharing and closes its task after eight seconds without commands or actions. The timer pauses while you compose a command.
 
-**버전 0.1.55** · Android 13 이상 · ARM 32/64비트 · 서명된 APK 및 소스 코드
+The goal is to save audio tokens during a task. Processing text and analyzing the screen can still count toward usage. Savings vary by task and have not been measured.
 
-## 주요 기능
+## Getting started
 
-| 기능 | 동작 |
-| --- | --- |
-| 언어 선택 | **⋯ → 언어**에서 한국어 또는 English를 선택합니다. 앱 화면과 Google 받아쓰기 언어가 함께 바뀌고, 선택한 언어는 앱을 다시 열어도 유지됩니다. |
-| 한 번씩 받아쓰기 | Google 음성 인식으로 한국어 또는 영어 명령을 받아씁니다. 인식이 끝나면 별도의 실행 버튼 없이 명령을 전송합니다. |
-| 전원 버튼으로 시작 | 지원 기기에서 기본 디지털 어시스턴트로 지정하면 길게 눌러 화면 상단의 작은 받아쓰기 창을 엽니다. |
-| 말이 끝날 때까지 대기 | 상단 창은 2초, 앱 안에서는 5초를 기준으로 기다립니다. 인식 결과와 발화 종료 신호를 기준으로 계산하므로 기기와 인식 엔진에 따라 실제 시간이 달라질 수 있습니다. |
-| 문자 명령과 후속 명령 | 더보기에서 명령을 직접 입력합니다. 화면 공유 중에는 다음 명령을 다시 받아쓸 수 있습니다. |
-| 버튼 우선 조작 | Android 접근성 기능으로 누를 수 있는 요소를 먼저 찾습니다. 적절한 요소를 찾지 못하면 화면 좌표로 터치를 시도합니다. |
-| 주황색 도움 표시 | 직접 눌러야 할 위치나 쓸어 올릴 방향을 표시합니다. 반복해서 스크롤해도 화면이 그대로면 화살표로 안내하고, 사용자가 움직인 화면이 안정되면 다음 조작을 시도합니다. |
-| 자동 종료 | 연결 후 추가 명령이나 조작 없이 8초가 지나면 공유를 중지하고 Joyride 작업을 닫습니다. 명령을 작성하는 동안은 대기 시간을 멈춥니다. |
-| 계정 관리 | 이메일과 구독 등급을 확인하고 계정이나 워크스페이스를 추가·전환하거나 개별 로그아웃할 수 있습니다. 현재 계정의 Codex 한도별 사용률과 초기화 시각을 서버가 제공하는 범위에서 보여줍니다. 다른 Codex 사용량도 포함됩니다. |
+1. Install the APK above or build from source. Choose **Sign in with ChatGPT** with an account that has [Skydive access](https://openai.com/index/meet-skydive/).
+2. Choose **Enable app access** and turn on **Joyride Controls** in Android Accessibility settings. On Galaxy devices, look under **Accessibility → Installed apps**.
+3. Open **⋯ → Language** and choose **English** or **한국어**. In Korean, use **⋯ → 언어 → English**. The choice applies to the interface and Google dictation and persists across launches. Android’s app language settings are also available before sign-in.
+4. Tap **Start**, grant microphone access, and speak one command. For text input, choose **⋯ → Type a command**, enter your request, then tap **Run**.
+5. Review Android’s screen sharing prompt before approving it. Return to Joyride and tap **Stop** to end control at any time.
 
-## 버튼이 보이는데 왜 눌리지 않나요?
+### Shortcuts and follow-up commands
 
-Google Play 스토어에서 프로필 사진을 눌러 계정 메뉴를 열면 **앱 및 기기 관리**가 보이는데도 Joyride가 해당 항목을 누르지 못한 사례가 있습니다. 당시 화면에는 메뉴가 보였지만 Android 접근성 서비스에서는 팝업 안의 개별 버튼을 찾을 수 없었습니다. 커서 위치가 정확해도 이런 일이 생길 수 있습니다.
+- Choose **⋯ → Default assistant**, select Joyride, then assign the digital assistant to a long press of the side button in device settings. Availability depends on the phone.
+- The compact listening bar waits about two seconds after a pause. Dictation inside the app waits about five seconds. Timing depends on the speech events reported by Google. Dictation times out after eight seconds without initial speech or 60 seconds overall.
+- During a session, invoke the assistant again or use **⋯ → Dictate next command** to continue sharing the same screen.
 
-- **앱이 개인정보를 보호하는 경우** 계정·인증 화면 등에서 앱이 [Android의 민감한 화면 요소 보호 기능](https://developer.android.com/reference/android/view/View#ACCESSIBILITY_DATA_SENSITIVE_YES)을 사용하면 일부 접근성 서비스의 조작이 제한될 수 있습니다. 위 Play 스토어 사례에 이 보호 기능이 적용됐는지는 확인되지 않았습니다.
-- **팝업이나 키보드가 화면을 가린 경우** 새 창의 버튼 정보가 늦게 나타나거나 다른 창이 터치를 받을 수 있습니다. Joyride는 잘못된 버튼을 누르지 않도록 가려진 창의 버튼이나 비밀번호 입력란을 직접 클릭하지 않습니다.
-- **화면이 반응하지 않는 경우** Android가 터치를 전달해도 앱이 처리하지 않거나 화면 전환이 늦을 수 있습니다. 목록 끝에 도달해도 스크롤 전후 화면이 그대로일 수 있습니다.
+### Accounts and usage
 
-### 주황색 표시가 나오면
+Open **⋯ → Manage accounts** when no task is running. **Add account** opens browser sign-in. Use **Switch** to select a saved account or workspace, **Refresh** to update usage, or **Sign out** to remove a session from this device.
 
-**주황색 커서**가 보이면 화면이 이미 바뀌었는지 먼저 확인하세요. 그대로라면 표시된 위치를 직접 한 번 눌러 주세요. Joyride는 터치 전달 후 약 1.2초 동안 반응을 확인하지 못하고 같은 대상이 남아 있을 때 이 안내를 표시할 수 있습니다.
+The account screen shows the email address, plan, and available Codex usage percentages and reset times. These limits include activity outside Joyride. Access and usage information depend on the service and may change.
 
-**주황색 화살표**가 보이면 손가락을 화살표 방향으로 밀어 주세요. 같은 방향으로 두 번 이상 스크롤해도 화면 변화가 거의 없을 때 나타납니다. 화면이 바뀌고 안정되면 Joyride가 다음 조작을 시도합니다.
+## Why can a visible button fail to respond?
 
-## 시작하기
+In one Google Play Store test, **Manage apps & device** was visible in the profile menu, but Android’s accessibility service could not find the individual controls inside the popup. Even a correctly positioned pointer may fail in this situation.
 
-1. 앱을 열고 **ChatGPT로 로그인**합니다. [Skydive](https://openai.com/index/meet-skydive/) 이용 권한이 있는 계정이 필요합니다.
-2. Android 접근성 설정에서 **Joyride 제어**를 켭니다. 갤럭시에서는 **설정 → 접근성 → 설치된 앱**에서 찾을 수 있습니다.
-3. **시작**을 누르고 마이크 사용을 허용한 다음 한 가지 명령을 말합니다. 직접 입력하려면 **⋯ → 명령 직접 입력**을 선택합니다.
-4. Android에서 화면 공유를 요청하면 공유 범위를 확인하고 승인합니다. 중간에 멈추려면 Joyride에서 **중지**를 누릅니다.
-5. 전원 버튼으로 시작하려면 **⋯ → 기본 어시스턴트**에서 Joyride를 선택하고 기기의 측면 버튼 길게 누르기 동작을 디지털 어시스턴트로 설정합니다. 제조사에 따라 지원 여부가 다릅니다.
+- Apps can [restrict accessibility interactions with sensitive controls](https://developer.android.com/reference/android/view/View#ACCESSIBILITY_DATA_SENSITIVE_YES). We could not confirm whether this caused the Play Store behavior.
+- A popup may take time to expose its controls. A keyboard or another window may also cover a button. Joyride checks for an accessible button first and can fall back to a coordinate tap if no matching button is found and the target is safe.
+- Android can deliver a gesture without the app responding. Slow transitions and reaching the end of a list can also leave the screen unchanged.
 
-앱 언어는 **⋯ → 언어**에서 바꿉니다. 영어 화면에서는 **⋯ → Language → 한국어**로 돌아올 수 있습니다. 휴대폰 전체 언어는 바뀌지 않습니다. 처음 로그인하기 전에는 Android 설정의 앱 언어에서도 변경할 수 있습니다.
+**Orange circle** — If the same target remains and Joyride detects no response about 1.2 seconds after a delivered tap, it may ask for help. Check whether the action already happened before tapping the indicated spot yourself.
 
-계정 변경은 작업이 끝난 뒤 **⋯ → 계정 관리**에서 할 수 있습니다. **계정 추가**를 누르면 브라우저에서 로그인합니다. 저장된 계정 옆의 **전환**을 누르면 해당 계정으로 다음 작업을 시작합니다.
+**Orange arrow** — If repeated swipes in the same direction leave the screen nearly unchanged, swipe in the direction shown. Joyride tries to continue once the page moves and settles.
 
-## 권한과 개인정보
+## Permissions and privacy
 
-- **마이크**는 받아쓰기에 사용합니다. Google 음성 인식이 기기 설정에 따라 네트워크를 사용할 수 있습니다. 첫 음성을 기다리는 시간은 8초이며 받아쓰기 한 번의 최대 시간은 60초입니다.
-- **화면 공유** 중에는 화면 내용과 명령문이 OpenAI에 전송됩니다. 민감한 정보가 보이는 화면은 공유하지 마세요.
-- **접근성 권한**으로 앱을 대신 조작할 수 있습니다. 인식과 조작에 오류가 생길 수 있으므로 결제, 삭제, 전송 등 중요한 작업은 직접 확인하세요. 보안 화면이나 일부 팝업은 조작이 제한됩니다.
-- 로그인 세션은 Android Keystore의 키로 암호화하여 기기에 저장합니다. 로그아웃하면 선택한 계정의 로컬 로그인 정보가 삭제됩니다. 브라우저의 로그인 상태는 유지될 수 있습니다.
-- 서비스 제공 범위와 응답 형식이 변경되면 일부 기능이나 사용량 조회가 동작하지 않을 수 있습니다.
+- Google speech recognition may use the network. Review your device’s speech settings before dictating sensitive information.
+- Joyride sends command text and shared screen content to OpenAI. Avoid sharing sensitive screens.
+- Accessibility access lets Joyride tap, swipe, and edit text. Check important actions such as payments, deletions, and sending messages yourself.
+- Saved sessions are encrypted on the device using Android Keystore. Signing out of Joyride may leave your browser signed in.
 
-## 직접 빌드하기
+## Build and test
 
-JDK 21 이상, Android SDK 37, Build Tools 37.0.0 또는 36.0.0, Node.js 24 이상을 준비하고 `JAVA_HOME`과 `ANDROID_HOME`을 설정합니다.
+Use JDK 21 or later, Android SDK 37, Build Tools 37.0.0 or 36.0.0, and Node.js 24 or later. Set `JAVA_HOME` and `ANDROID_HOME`.
 
 ```sh
 ./gradlew assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
-```
-
-디버그 빌드의 패키지는 `inc.fun.joyride.debug`입니다. 릴리즈 패키지는 `inc.fun.joyride`입니다. 서명이 다른 앱 위에는 업데이트 설치할 수 없습니다.
-
-### 테스트
-
-```sh
 ./gradlew testDebugUnitTest
 node --test tests/*.test.mjs
 ```
 
-### 릴리즈 서명
+The debug package is `inc.fun.joyride.debug`. The release package is `inc.fun.joyride`. Android requires a matching signing identity to update an existing installation.
 
-개인 서명 키와 비밀번호는 포함하지 않습니다. 직접 발급한 키를 저장소 밖에 보관하고 아래 환경 변수를 설정한 뒤 `./scripts/release.sh`를 실행합니다.
+For a release build, keep your own keystore outside the repository. Set `SKYDROID_STORE` to its absolute path and `SKYDROID_ALIAS` to the key alias (default `release`). Provide `SKYDROID_PASSWORD` through a secret manager. The script expects the same password for the key and keystore. Run `./scripts/release.sh`. No private signing material is included.
 
-| 환경 변수 | 용도 |
-| --- | --- |
-| `SKYDROID_STORE` | 본인 키 저장소의 절대 경로 |
-| `SKYDROID_ALIAS` | 키 별칭. 기본값은 `release`입니다. |
-| `SKYDROID_PASSWORD` | 키 저장소와 키에 공통으로 사용할 비밀번호. 비밀 관리 도구를 통해 전달하세요. |
+## License
 
-## 라이선스
-
-[MIT License](LICENSE) · Copyright (c) 2026 Thomas Dimson and contributors. 원본 프로젝트는 [fun.inc](https://github.com/fundotinc/joyride)에서 확인할 수 있습니다.
+[MIT License](LICENSE) · Copyright (c) 2026 Thomas Dimson and contributors. See the [original project](https://github.com/fundotinc/joyride).
