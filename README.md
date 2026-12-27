@@ -2,6 +2,10 @@
 
 **한국어** · [English](README.en.md)
 
+**[Android용 Joyride 0.1.55 APK 바로 다운로드](https://github.com/rellik82-MGK/Joyride-KR/releases/download/v0.1.55/Joyride-0.1.55-release.apk)** · [릴리즈 안내](https://github.com/rellik82-MGK/Joyride-KR/releases/tag/v0.1.55) · [SHA-256](https://github.com/rellik82-MGK/Joyride-KR/releases/download/v0.1.55/Joyride-0.1.55-release.apk.sha256)
+
+안드로이드 폰에서 내려받은 APK를 열고 **설치** 또는 **업데이트**를 누르세요. 설치 권한을 요청하면 방금 사용한 브라우저나 파일 관리자의 설치를 허용하세요. 다른 배포처에서 받은 Joyride는 서명이 달라 업데이트가 안 될 수 있습니다. 기존 앱을 삭제하면 기기에 저장된 앱 데이터도 지워집니다.
+
 **명령할 때만 음성을 받아쓰고, Skydive에는 텍스트 명령을 보냅니다.** Android를 말로 조작하는 편리함을 유지하면서 실시간 음성 대화에 쓰이는 오디오 토큰을 아끼기 위해 이렇게 만들었습니다.
 
 ## 왜 명령할 때만 마이크를 켜나요?
@@ -16,7 +20,7 @@
 
 [fundotinc/joyride](https://github.com/fundotinc/joyride/tree/a4afc71f01ec98d5f09ac5f3c7927a62e9ee77b6)를 기반으로 만든 비공식 수정판입니다. OpenAI 및 원작자의 공식 배포판과 별개로 관리합니다.
 
-**버전 0.1.55** · Android 13 이상 · ARM 32/64비트 · 소스 코드 배포
+**버전 0.1.55** · Android 13 이상 · ARM 32/64비트 · 서명된 APK 및 소스 코드
 
 ## 주요 기능
 
@@ -48,7 +52,7 @@ Google Play 스토어에서 프로필 사진을 눌러 계정 메뉴를 열면 *
 
 ## 시작하기
 
-1. 아래 방법으로 빌드한 앱에서 **ChatGPT로 로그인**합니다. [Skydive](https://openai.com/index/meet-skydive/) 이용 권한이 있는 계정이 필요합니다.
+1. 앱을 열고 **ChatGPT로 로그인**합니다. [Skydive](https://openai.com/index/meet-skydive/) 이용 권한이 있는 계정이 필요합니다.
 2. Android 접근성 설정에서 **Joyride 제어**를 켭니다. 갤럭시에서는 **설정 → 접근성 → 설치된 앱**에서 찾을 수 있습니다.
 3. **시작**을 누르고 마이크 사용을 허용한 다음 한 가지 명령을 말합니다. 직접 입력하려면 **⋯ → 명령 직접 입력**을 선택합니다.
 4. Android에서 화면 공유를 요청하면 공유 범위를 확인하고 승인합니다. 중간에 멈추려면 Joyride에서 **중지**를 누릅니다.
