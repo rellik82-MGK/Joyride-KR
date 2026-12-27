@@ -31,8 +31,8 @@ class SkydiveForeground : android.app.Service() {
     private val idle = SessionIdle(
         { task, delay -> main.postDelayed(task, delay) },
         { task -> main.removeCallbacks(task) }
-    ) { end("8초 동안 추가 명령이나 조작이 없어 Joyride를 종료했습니다.") }
-    private val deadline = Runnable { end("연결 시간이 초과되었습니다") }
+    ) { end(getString(R.string.idle_end)) }
+    private val deadline = Runnable { end(getString(R.string.timeout)) }
     private val start = SystemClock.elapsedRealtime()
     private lateinit var ax: SkydiveWindows
     private lateinit var screen: Rect
@@ -51,7 +51,7 @@ class SkydiveForeground : android.app.Service() {
     @Volatile var generation = -1L
         private set
     private val locked = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) = end("화면이 잠겨 공유를 종료했습니다")
+        override fun onReceive(context: Context, intent: Intent) = end(getString(R.string.locked))
     }
     override fun onBind(intent: Intent?) = null
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -67,7 +67,7 @@ class SkydiveForeground : android.app.Service() {
         manager.createNotificationChannel(NotificationChannel("session", getString(R.string.app_name), NotificationManager.IMPORTANCE_LOW))
         val stop = PendingIntent.getService(this, 0, Intent(this, javaClass).setAction("stop"), PendingIntent.FLAG_IMMUTABLE)
         val note = Notification.Builder(this, "session").setSmallIcon(R.drawable.notification_cursor)
-            .setContentTitle(getString(R.string.session_active)).setContentText("누르면 화면 공유와 제어가 중지됩니다")
+            .setContentTitle(getString(R.string.session_active)).setContentText(getString(R.string.stop_sharing))
             .setContentIntent(stop).setOngoing(true).build()
         startForeground(1, note, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
         current.value = this
@@ -83,7 +83,7 @@ class SkydiveForeground : android.app.Service() {
             main.postDelayed(deadline, handshake.toLong())
             main.postDelayed({ end(getString(R.string.pill_timeout), timedOut = true) },
                 transport.getLong("skydiveCallMs"))
-        } catch (_: Exception) { end("화면 공유를 시작하지 못했습니다. Joyride 제어 권한을 확인하세요.") }
+        } catch (_: Exception) { end(getString(R.string.share_failed)) }
         return START_NOT_STICKY
     }
 
@@ -182,7 +182,7 @@ class SkydiveForeground : android.app.Service() {
         if (active !== this || generation != epoch || !manual.consume(epoch)) return
         if (target == null || dictating || !ready) return
         idle.activity()
-        peer?.followUp("화면이 이동했습니다. 새 화면을 확인하고 원래 요청의 남은 단계만 이어서 진행하세요. 이미 완료한 작업은 반복하지 마세요.")
+        peer?.followUp(getString(R.string.resume_scroll))
         Log.i("JoyrideInput", "manual_scroll resumed on fresh frame")
     }
 
@@ -239,7 +239,7 @@ class SkydiveForeground : android.app.Service() {
         // The encoder can still have a picture from the previous orientation queued.
         if ((width > height) != (screen.width() > screen.height())) return false
         if (w != 0 && (w != width || h != height)) {
-            end("화면 해상도가 변경되었습니다")
+            end(getString(R.string.resolution_changed))
             return false
         }
         w = width
@@ -371,9 +371,9 @@ class SkydiveForeground : android.app.Service() {
         StartWidget.refresh(this)
         if (accessDenied) MainActivity.skydiveDenied() else MainActivity.update(reason.orEmpty())
         if (help.showing && reason == null) {
-            Toast.makeText(this, "직접 눌러야 하는 단계에서 연결이 끝났습니다. 작업 결과를 확인해 주세요.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.check_result), Toast.LENGTH_LONG).show()
         }
-        val message = reason ?: "작업이 종료되었습니다"
+        val message = reason ?: getString(R.string.ended)
         if (reason != null && !pillShown) Toast.makeText(this, reason, Toast.LENGTH_SHORT).show()
         Log.i("Joyride", "$message · $count usable frames · peak $peak in one second")
         stopForeground(STOP_FOREGROUND_REMOVE)

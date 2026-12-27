@@ -1,5 +1,6 @@
 package inc.`fun`.joyride
 
+import android.appwidget.AppWidgetManager
 import android.speech.RecognizerIntent
 import android.content.Context
 import android.content.ContextWrapper
@@ -93,14 +94,14 @@ class SetupTest {
                 return Rect(0, lastBaseline, view.width, view.height).also { offsetDescendantRectToMyCoords(view, it) }
             }
             val welcome = WelcomeView(context, false) {}
-            val signIn = SetupView(context, false, {}, {}, {}).apply { show("ChatGPT", "", "ChatGPT로 로그인") }
-            val access = SetupView(context, true, {}, {}, {}).apply { show("Apps", "", "앱 접근 허용", true) }
+            val signIn = SetupView(context, false, {}, {}, {}).apply { show("ChatGPT", "", context.getString(R.string.login_button)) }
+            val access = SetupView(context, true, {}, {}, {}).apply { show("Apps", "", context.getString(R.string.enable_apps), true) }
             val home = HomeView(context, {}, {}, {})
-            val next = welcome.footer("다음")
+            val next = welcome.footer(context.getString(R.string.next))
             assertEquals(height - context.dp(24), next.bottom)
-            assertEquals(next, signIn.footer("ChatGPT로 로그인"))
-            assertEquals(next, access.footer("나중에 하기"))
-            assertEquals(welcome.footer("파란 점을 끌어 포장을 열어 보세요").top,
+            assertEquals(next, signIn.footer(context.getString(R.string.login_button)))
+            assertEquals(next, access.footer(context.getString(R.string.skip)))
+            assertEquals(welcome.footer(context.getString(R.string.open_pouch)).top,
                 home.footer(context.getString(R.string.home_credit)).top)
         }
     }
@@ -118,24 +119,24 @@ class SetupTest {
                     assertTrue(button.performClick())
                 }
                 fun help(retry: Boolean) = view.showAccessHelp(retry, { taps.add("info") }, { taps.add("guide") }, profile)
-                view.show("앱을 대신 조작할 수 있어요", "", "앱 접근 허용", canSkip = true)
+                view.show(context.getString(R.string.use_apps), "", context.getString(R.string.enable_apps), canSkip = true)
                 assertTrue(view.descendants().none { it is GalaxyGuideView || it is VideoView })
-                press("나중에 하기")
-                press("앱 접근 허용")
+                press(context.getString(R.string.skip))
+                press(context.getString(R.string.enable_apps))
                 help(false)
                 val animation = view.descendants().filterIsInstance<GalaxyGuideView>().single()
                 help(false)
                 assertSame(animation, view.descendants().filterIsInstance<GalaxyGuideView>().single())
                 assertTrue(view.descendants().none { it is VideoView })
-                press("접근성 설정 열기")
-                press("앱 정보 열기")
+                press(context.getString(R.string.open_accessibility))
+                press(context.getString(R.string.open_app_info))
                 help(true)
                 assertTrue(view.descendants().none { it is GalaxyGuideView || it is VideoView })
-                assertTrue(view.descendants().filterIsInstance<TextView>().any { "설치된 앱에서" in it.text })
-                press("접근성 설정 열기")
-                press("아직도 차단되나요?")
+                assertTrue(view.descendants().filterIsInstance<TextView>().any { context.getString(R.string.galaxy_installed_apps) in it.text })
+                press(context.getString(R.string.open_accessibility))
+                press(context.getString(R.string.still_blocked))
                 help(false)
-                press("앱 정보 열기")
+                press(context.getString(R.string.open_app_info))
                 assertEquals(1, view.descendants().count { it is GalaxyGuideView })
                 assertEquals(listOf("skip", "access", "access", "info", "access", "guide", "info"), taps)
             }
@@ -160,7 +161,7 @@ class SetupTest {
                 override fun startActivity(intent: Intent) { opened = intent }
             }
             val credit = HomeView(host, {}, {}, {}).descendants().filterIsInstance<TextView>()
-                .single { it.text.toString() == "fun.inc의 실험 프로젝트\nOpenAI와 제휴 관계가 없습니다" }
+                .single { it.text.toString() == context.getString(R.string.home_credit) }
             val text = credit.text as Spanned
             val link = credit.urls.single()
             assertEquals("fun.inc", text.toString().substring(text.getSpanStart(link), text.getSpanEnd(link)))
@@ -174,30 +175,30 @@ class SetupTest {
     @Test fun openingThePackageSurvivesRecreationAndRequiresSignIn() = withSetup(false, false) {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { a ->
-                val pouch = a.controls().single { it.contentDescription == "포장을 열어 조이를 만나 보세요" }
+                val pouch = a.controls().single { it.contentDescription == context.getString(R.string.meet_joy) }
                 assertTrue(pouch.performClick())
             }
             scenario.recreate()
-            scenario.awaitText("안녕하세요, 조이예요.")
-            val sentence = "휴대폰으로 할 일을 말씀해 주세요. 제가 빠르게 처리할게요."
+            scenario.awaitText(context.getString(R.string.greeting))
+            val sentence = context.getString(R.string.intro_lead) + context.getString(R.string.intro_emphasis)
             scenario.awaitText(sentence)
             scenario.onActivity { a ->
                 val text = a.controls().filterIsInstance<TextView>().single { it.text.toString() == sentence }.text as Spanned
                 val glow = text.getSpans(0, text.length, CharacterStyle::class.java).single()
-                assertEquals(sentence.indexOf("제가 빠르게"), text.getSpanStart(glow))
+                assertEquals(sentence.indexOf(context.getString(R.string.intro_emphasis)), text.getSpanStart(glow))
                 assertEquals(sentence.length, text.getSpanEnd(glow))
-                a.button("다음").performClick()
+                a.button(context.getString(R.string.next)).performClick()
                 // The sign-in page enters immediately instead of waiting for another GL animation.
-                assertTrue(a.button("ChatGPT로 로그인").isShown)
+                assertTrue(a.button(context.getString(R.string.login_button)).isShown)
             }
-            scenario.awaitText("ChatGPT와 함께해요")
-            scenario.awaitText("받아쓰기 중에만 마이크를 사용하며 Google이 음성을 문자로 변환합니다. Joyride는 변환된 명령과 화면을 ChatGPT에 전송합니다.")
-            scenario.awaitText("ChatGPT로 로그인")
+            scenario.awaitText(context.getString(R.string.powered))
+            scenario.awaitText(context.getString(R.string.sharing_notice))
+            scenario.awaitText(context.getString(R.string.login_button))
             scenario.onActivity { a ->
                 val signIn = a.controls().filterIsInstance<SetupView>().single()
                 assertEquals(1, signIn.descendants().filterIsInstance<Button>().count { it.isShown })
-                a.controls().single { it.contentDescription == "뒤로" }.performClick()
-                assertTrue(a.button("다음").isShown)
+                a.controls().single { it.contentDescription == context.getString(R.string.back) }.performClick()
+                assertTrue(a.button(context.getString(R.string.next)).isShown)
             }
         }
     }
@@ -217,9 +218,9 @@ class SetupTest {
                 assertTrue(eligibility.movementMethod is LinkMovementMethod)
                 assertEquals("https://openai.com/index/meet-skydive/", eligibility.urls.single().url)
                 assertTrue(context.getString(R.string.switch_account) in texts)
-                assertTrue("디스코드 참여하기" in texts)
+                assertTrue(context.getString(R.string.discord) in texts)
                 assertFalse("Back to home" in texts)
-                assertTrue(home.descendants().none { it is Button && it.text == "시작" && it.parent is View &&
+                assertTrue(home.descendants().none { it is Button && it.text == context.getString(R.string.start) && it.parent is View &&
                     (it.parent as View).visibility == View.VISIBLE })
             }
             checkHome()
@@ -232,22 +233,22 @@ class SetupTest {
     @Test fun skipPersistsAndStartOffersDictation() = withSetup(true, true) {
         assumeFalse(SkydiveWindows.instance != null)
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            scenario.awaitText("앱을 대신 조작할 수 있어요")
+            scenario.awaitText(context.getString(R.string.use_apps))
             scenario.awaitText(context.getString(R.string.enable_controls, context.getString(R.string.controls_name)))
             scenario.onActivity { a ->
                 assertTrue(a.controls().none { it is GalaxyGuideView || it is VideoView })
-                assertTrue(a.button("앱 접근 허용").isEnabled)
-                a.button("나중에 하기").performClick()
+                assertTrue(a.button(context.getString(R.string.enable_apps)).isEnabled)
+                a.button(context.getString(R.string.skip)).performClick()
             }
-            scenario.awaitText("시작")
+            scenario.awaitText(context.getString(R.string.start))
         }
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { a ->
                 assertTrue(setup.getBoolean("finished", false))
                 assertEquals(1, a.controls().filterIsInstance<Button>().count())
                 assertTrue(a.controls().none { it is EditText })
-                val start = a.button("시작")
-                assertEquals("명령 한 번 받아쓰기", start.contentDescription)
+                val start = a.button(context.getString(R.string.start))
+                assertEquals(context.getString(R.string.start_voice), start.contentDescription)
                 assertTrue(start.isLongClickable)
                 assertTrue(start.isEnabled)
                 assertTrue(start.hasOnClickListeners())
@@ -259,8 +260,8 @@ class SetupTest {
         for (longPress in listOf(false, true)) {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 scenario.onActivity { a ->
-                    val anchor = a.controls().single { it.contentDescription == "더보기" }
-                    if (longPress) assertTrue(a.button("시작").performLongClick())
+                    val anchor = a.controls().single { it.contentDescription == context.getString(R.string.more_options) }
+                    if (longPress) assertTrue(a.button(context.getString(R.string.start)).performLongClick())
                     else assertTrue(anchor.performClick())
                 }
                 InstrumentationRegistry.getInstrumentation().waitForIdleSync()
@@ -268,14 +269,14 @@ class SetupTest {
                     val list = WindowInspector.getGlobalWindowViews().asSequence()
                         .flatMap { it.descendants() }.filterIsInstance<ListView>().single { it.isShown }
                     val labels = (0 until list.count).map { (list.getItemAtPosition(it) as MenuItem).title }
-                    assertEquals(listOf("명령 직접 입력", "기본 어시스턴트", "홈 화면에 위젯 추가", "빠른 설정에 추가", "초기 설정 다시 보기",
-                        "계정 또는 워크스페이스 전환", "로그아웃"), labels)
-                    val anchor = a.controls().single { it.contentDescription == "더보기" }
+                    assertEquals(listOf(R.string.language, R.string.type_command, R.string.assistant_settings,
+                        R.string.replay_setup, R.string.accounts).map { context.getString(it) }, labels)
+                    val anchor = a.controls().single { it.contentDescription == context.getString(R.string.more_options) }
                     val buttonPosition = IntArray(2).also(anchor::getLocationOnScreen)
                     val menuPosition = IntArray(2).also(list::getLocationOnScreen)
                     val gap = menuPosition[1] - buttonPosition[1] - anchor.height
                     assertTrue("Gap below the options button was $gap px", gap in 0..a.dp(16))
-                    val replay = labels.indexOf("초기 설정 다시 보기")
+                    val replay = labels.indexOf(context.getString(R.string.replay_setup))
                     assertTrue(list.performItemClick(list.getChildAt(replay), replay, list.getItemIdAtPosition(replay)))
                     assertFalse("The popup should close immediately", list.isAttachedToWindow)
                 }
@@ -286,7 +287,13 @@ class SetupTest {
 
 
     @Test fun googleOwnsMicrophoneAndUsesIntBoundedSegments() {
-        val request = dictationIntent()
+        val request = dictationIntent(context)
+        for ((tag, expected) in listOf("en" to "en-US", "ko" to "ko-KR")) {
+            val config = android.content.res.Configuration(context.resources.configuration)
+            config.setLocale(java.util.Locale.forLanguageTag(tag))
+            val localized = context.createConfigurationContext(config)
+            assertEquals(expected, dictationIntent(localized).getStringExtra(RecognizerIntent.EXTRA_LANGUAGE))
+        }
         val minimum = RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS
         assertEquals(minimum, request.getStringExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION))
         assertEquals(300000, request.getIntExtra(minimum, -1))
@@ -322,7 +329,7 @@ class SetupTest {
             val widget = idle.apply(context, FrameLayout(context))
             fun checkIdle() {
                 assertEquals(View.VISIBLE, widget.visibility)
-                assertEquals("Joyride 시작", widget.contentDescription)
+                assertEquals(context.getString(R.string.widget_name), widget.contentDescription)
                 assertTrue(widget.hasOnClickListeners())
             }
             checkIdle()
@@ -341,8 +348,8 @@ class SetupTest {
         val provider = AppWidgetManager.getInstance(context).installedProviders
             .single { it.provider.packageName == context.packageName }
         assertEquals(context.getString(R.string.app_name), context.applicationInfo.loadLabel(context.packageManager).toString())
-        assertEquals("Joyride 시작", provider.loadLabel(context.packageManager))
-        assertEquals("명령 한 번 받아쓰기", provider.loadDescription(context).toString())
+        assertEquals(context.getString(R.string.widget_name), provider.loadLabel(context.packageManager))
+        assertEquals(context.getString(R.string.start_voice), provider.loadDescription(context).toString())
         assertEquals(1, provider.targetCellWidth)
         assertEquals(1, provider.targetCellHeight)
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
@@ -352,10 +359,10 @@ class SetupTest {
                 StartWidget.views(a).reapply(a, widget)
                 assertTrue(widget.performClick())
             }
-            scenario.awaitText("앱 접근 허용")
-            scenario.onActivity { it.button("나중에 하기").performClick() }
+            scenario.awaitText(context.getString(R.string.enable_apps))
+            scenario.onActivity { it.button(context.getString(R.string.skip)).performClick() }
             scenario.recreate()
-            scenario.onActivity { assertTrue(it.button("시작").isEnabled) }
+            scenario.onActivity { assertTrue(it.button(context.getString(R.string.start)).isEnabled) }
         }
     }
 }

@@ -59,7 +59,7 @@ internal class SkydiveOverlays(private val ax: SkydiveWindows, private val annou
 
     fun manualScroll(direction: SwipeDirection) {
         pointer.dismissGreeting()
-        banner.show("화면이 움직이지 않아요. 화살표를 따라 ${direction.instruction} 직접 쓸어 주세요.",
+        banner.show(ax.getString(R.string.manual_scroll, ax.getString(direction.instruction)),
             persistent = true, attention = true)
         swipe.show(8000L, direction)
     }
@@ -144,7 +144,7 @@ internal class SkydiveOverlays(private val ax: SkydiveWindows, private val annou
         wm.addView(notice, layout(WRAP_CONTENT, WRAP_CONTENT, FLAG_NOT_TOUCHABLE).apply {
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
             y = topInset + dp(6)
-            title = "Joyride 작업 종료"
+            title = ax.getString(R.string.end_pill)
         })
         ax.keepEndPill(notice, 5_000L)
         return true

@@ -4,10 +4,10 @@ import android.content.*
 import android.os.*
 import android.speech.*
 
-internal fun dictationIntent() =
+internal fun dictationIntent(context: Context) =
     Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
         .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-        .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ko-KR")
+        .putExtra(RecognizerIntent.EXTRA_LANGUAGE, context.getString(R.string.dictation_locale))
         .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
         .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
         .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
@@ -37,7 +37,7 @@ internal class GoogleCommand(
             val recognizer = SpeechRecognizer.createSpeechRecognizer(context, service)
             engine = recognizer
             recognizer.setRecognitionListener(this)
-            recognizer.startListening(dictationIntent())
+            recognizer.startListening(dictationIntent(context))
             handler.postDelayed({ fail(SpeechRecognizer.ERROR_SPEECH_TIMEOUT) }, 60000)
             handler.postDelayed({ if (last < 0) fail(SpeechRecognizer.ERROR_CLIENT) }, 8000)
             handler.post(tick)

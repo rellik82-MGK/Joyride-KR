@@ -18,10 +18,10 @@ internal fun Context.accountDialog(
         orientation = LinearLayout.VERTICAL
         setPadding(dp(22), dp(6), dp(22), dp(6))
     }
-    val modal = AlertDialog.Builder(this).setTitle("계정 관리")
+    val modal = AlertDialog.Builder(this).setTitle(getString(R.string.accounts))
         .setView(ScrollView(this).apply { addView(panel) })
-        .setNegativeButton("닫기", null)
-        .setPositiveButton("계정 추가") { _, _ -> if (available()) add() }
+        .setNegativeButton(getString(R.string.close), null)
+        .setPositiveButton(getString(R.string.add_account)) { _, _ -> if (available()) add() }
         .create()
     modal.setOnDismissListener { scope.cancel() }
     fun line(value: String, bold: Boolean = false) = TextView(this).apply {
@@ -44,23 +44,23 @@ internal fun Context.accountDialog(
         runCatching { operation() }.onSuccess {
             modal.dismiss()
             changed(switched)
-        }.onFailure { Toast.makeText(this, "계정을 변경하지 못했습니다. 다시 로그인해 주세요.", Toast.LENGTH_LONG).show() }
+        }.onFailure { Toast.makeText(this, getString(R.string.account_failed), Toast.LENGTH_LONG).show() }
     }
-    fun plan(value: String?) = "구독 등급  " + (value?.replace('_',' ')?.replaceFirstChar { it.uppercase() } ?: "확인 불가")
+    fun plan(value: String?) = getString(R.string.plan_label) + (value?.replace('_',' ')?.replaceFirstChar { it.uppercase() } ?: getString(R.string.unknown_value))
     fun load() {
         panel.removeAllViews()
         val entries = login.accounts()
         for ((index, entry) in entries.withIndex()) {
             val active = entry.slot == "session"
             val info = entry.info
-            val name = info?.email ?: "계정 ${index + 1} · 이메일 확인 불가"
-            if (active) line("●  사용 중").setTextColor(0xff87c3ff.toInt())
+            val name = info?.email ?: getString(R.string.no_email, index + 1)
+            if (active) line(getString(R.string.active_account)).setTextColor(0xff87c3ff.toInt())
             line(name, true)
             if (entries.count { it.info?.email == info?.email } > 1)
-                info?.workspace?.let { line("워크스페이스  …" + it.takeLast(8)) }
+                info?.workspace?.let { line(getString(R.string.workspace_id) + it.takeLast(8)) }
             val tier = line(plan(info?.plan))
             if (active) {
-                val usage = line("사용량 확인 중…")
+                val usage = line(getString(R.string.loading_usage))
                 val bars = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
                 panel.addView(bars)
                 scope.launch {
@@ -70,15 +70,15 @@ internal fun Context.accountDialog(
                     if (data?.plan != null) tier.text = plan(data.plan)
                     val status = (result.exceptionOrNull() as? ChatLogin.ExchangeFailed)?.status
                     usage.text = when {
-                        status == 401 -> "인증 만료 · 계정 추가에서 다시 로그인해 주세요."
-                        data == null -> "사용량을 불러오지 못했습니다." + (status?.let { " (HTTP $it)" } ?: "")
-                        data.windows.isEmpty() -> "제공된 사용 한도가 없습니다."
-                        else -> "Codex 사용량 · Joyride 외 사용 포함"
+                        status == 401 -> getString(R.string.expired_login)
+                        data == null -> getString(R.string.no_usage) + (status?.let { " (HTTP $it)" } ?: "")
+                        data.windows.isEmpty() -> getString(R.string.no_limits)
+                        else -> getString(R.string.usage_scope)
                     }
                     data?.windows?.forEach { window ->
                         bars.addView(TextView(this@accountDialog).apply {
                             val percent = window.percent.toString().removeSuffix(".0")
-                            text = "${window.label()}  $percent% 사용"
+                            text = getString(R.string.percent_used, window.label(this@accountDialog), percent)
                             setTextColor(Color.WHITE)
                             setPadding(0, dp(10), 0, dp(3))
                         })
@@ -86,23 +86,23 @@ internal fun Context.accountDialog(
                             progress = window.percent.toInt().coerceIn(0,100)
                         })
                         window.resetLabel()?.let { time ->
-                            bars.addView(TextView(this@accountDialog).apply { text = "$time 초기화" })
+                            bars.addView(TextView(this@accountDialog).apply { text = getString(R.string.reset_time, time) })
                         }
                     }
                 }
             }
             val row = LinearLayout(this)
             panel.addView(row)
-            if (active) action(row, "새로고침") {
+            if (active) action(row, getString(R.string.refresh_usage)) {
                 scope.coroutineContext.cancelChildren()
                 load()
-            } else action(row, "전환") { change(true) { login.activate(entry.slot) } }
-            action(row, "로그아웃") {
-                AlertDialog.Builder(this).setTitle("로그아웃")
-                    .setMessage("$name\n이 기기의 Joyride에서 이 계정을 삭제할까요?" +
-                        if (active && entries.size > 1) "\n다음 저장 계정으로 전환됩니다." else "")
-                    .setNegativeButton("취소", null)
-                    .setPositiveButton("로그아웃") { _, _ -> change(active) { login.remove(entry.slot) } }.show()
+            } else action(row, getString(R.string.switch_saved)) { change(true) { login.activate(entry.slot) } }
+            action(row, getString(R.string.sign_out)) {
+                AlertDialog.Builder(this).setTitle(getString(R.string.sign_out))
+                    .setMessage(getString(R.string.remove_account, name) +
+                        if (active && entries.size > 1) getString(R.string.next_account) else "")
+                    .setNegativeButton(getString(R.string.cancel), null)
+                    .setPositiveButton(getString(R.string.sign_out)) { _, _ -> change(active) { login.remove(entry.slot) } }.show()
             }
             if (index < entries.lastIndex) panel.addView(View(this).apply { setBackgroundColor(0xff424249.toInt()) }, -1, dp(1))
         }

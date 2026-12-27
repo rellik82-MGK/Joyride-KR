@@ -5,6 +5,7 @@ import android.media.projection.MediaProjection
 import android.os.*
 import android.util.Log
 import inc.`fun`.joyride.ChatLogin
+import inc.`fun`.joyride.R
 import kotlinx.coroutines.*
 import org.json.JSONObject
 import org.webrtc.*
@@ -60,9 +61,9 @@ internal class SkydivePeer(private val owner: SkydiveForeground, private val tas
     private val calls = SkydiveCalls(owner, ::send, ::activate, { outcome ->
         when (outcome) {
             SkydiveCalls.Outcome.FINISHED -> finish(null)
-            SkydiveCalls.Outcome.FAILED -> finish("연결이 거부되었거나 중단되었습니다")
-            SkydiveCalls.Outcome.ACCESS_DENIED -> finish("Skydive 접근이 거부되었습니다", denied = true)
-            SkydiveCalls.Outcome.LIMITED -> finish(USAGE_LIMIT_MESSAGE)
+            SkydiveCalls.Outcome.FAILED -> finish(owner.getString(R.string.declined))
+            SkydiveCalls.Outcome.ACCESS_DENIED -> finish(owner.getString(R.string.denied), denied = true)
+            SkydiveCalls.Outcome.LIMITED -> finish(owner.getString(R.string.usage_limit))
         }
     }, owner::dispatch)
     private fun finish(reason: String?, denied: Boolean = false) {
@@ -72,7 +73,7 @@ internal class SkydivePeer(private val owner: SkydiveForeground, private val tas
         if (closed) return
         scope.launch {
             if (!closed && channel?.send(DataChannel.Buffer(ByteBuffer.wrap(text.toByteArray()), false)) != true)
-                finish("연결이 끊어졌습니다")
+                finish(owner.getString(R.string.lost))
         }
     }
 
@@ -82,16 +83,16 @@ internal class SkydivePeer(private val owner: SkydiveForeground, private val tas
     private val events = object : PeerEvents() {
         override fun onConnectionChange(state: PeerConnectionState) {
             if (state == PeerConnectionState.FAILED || state == PeerConnectionState.DISCONNECTED ||
-                state == PeerConnectionState.CLOSED) finish("연결이 끊어졌습니다")
+                state == PeerConnectionState.CLOSED) finish(owner.getString(R.string.lost))
         }
     }
     private val listener = object : DataChannel.Observer {
         override fun onBufferedAmountChange(previous: Long) {}
         override fun onStateChange() {
-            scope.launch { if (!closed && channel?.state() == DataChannel.State.CLOSED) finish("통신 채널이 닫혔습니다") }
+            scope.launch { if (!closed && channel?.state() == DataChannel.State.CLOSED) finish(owner.getString(R.string.channel_closed)) }
         }
         override fun onMessage(buffer: DataChannel.Buffer) {
-            if (buffer.binary || buffer.data.remaining() > 65536) return finish("잘못된 메시지를 받았습니다")
+            if (buffer.binary || buffer.data.remaining() > 65536) return finish(owner.getString(R.string.bad_message))
             val data = Charsets.UTF_8.decode(buffer.data).toString()
             calls.post("event", data)
         }
@@ -112,7 +113,7 @@ internal class SkydivePeer(private val owner: SkydiveForeground, private val tas
                             owner.framePosted(epoch)
                         }
                     }
-                }, { finish("화면 영상 인코딩에 실패했습니다") })
+                }, { finish(owner.getString(R.string.encode_failed)) })
                 stage = "H.264"
                 check(encoder.supportedCodecs.isNotEmpty())
                 val builder = PeerConnectionFactory.builder().setVideoEncoderFactory(encoder)
@@ -137,14 +138,14 @@ internal class SkydivePeer(private val owner: SkydiveForeground, private val tas
                 SkydiveVideo.configure(sender)
                 channel = peer.createDataChannel("", DataChannel.Init().apply { negotiated = true; id = 0 })
                 channel!!.registerObserver(listener)
-                stage = "연결 요청"
+                stage = owner.getString(R.string.offer_stage)
                 val offer = Description().also { peer.createOffer(it, MediaConstraints()) }.await()!!
                 Description().also { peer.setLocalDescription(it, offer) }.await()
                 withTimeout(5000) { events.gathered.await() }
                 val sdp = peer.localDescription.description
                 check(sdp.contains("H264/"))
                 if (closed) return@launch
-                stage = "로그인 또는 연결 설정"
+                stage = owner.getString(R.string.signal_stage)
                 val answer = withContext(Dispatchers.IO) {
                     var refresh = false
                     val signal = SkydiveSignaling({ login.access(refresh) }, SystemClock::elapsedRealtime,
@@ -158,16 +159,16 @@ internal class SkydivePeer(private val owner: SkydiveForeground, private val tas
                     }
                 }
                 if (closed) return@launch
-                stage = "연결 응답"
+                stage = owner.getString(R.string.answer_stage)
                 calls.post("start", JSONObject().put("id", answer.id()).put("task", task).put("ink", ink))
                 Description().also { peer.setRemoteDescription(it,
                     SessionDescription(SessionDescription.Type.ANSWER, answer.sdp())) }.await()
             } catch (e: SkydiveSignaling.Status) {
-                if (e.usageLimited()) finish(USAGE_LIMIT_MESSAGE)
-                else finish("Skydive 연결 오류(HTTP ${e.code})".trimEnd(), e.accessDenied())
+                if (e.usageLimited()) finish(owner.getString(R.string.usage_limit))
+                else finish(owner.getString(R.string.http_error, e.code).trimEnd(), e.accessDenied())
             } catch (e: Exception) {
                 Log.w("Joyride", "$stage failed: " + e.javaClass.simpleName)
-                finish("$stage 단계에서 오류가 발생했습니다")
+                finish(owner.getString(R.string.stage_failed, stage))
             }
         }
     }
@@ -181,7 +182,7 @@ internal class SkydivePeer(private val owner: SkydiveForeground, private val tas
             try {
                 video?.adaptOutputFormat(next.first, next.second, SkydiveVideo.MAX_FPS)
                 capture?.changeCaptureFormat(next.first, next.second, SkydiveVideo.MAX_FPS)
-            } catch (_: Exception) { finish("화면 크기를 조정하지 못했습니다") }
+            } catch (_: Exception) { finish(owner.getString(R.string.resize_failed)) }
         }
     }
 
@@ -240,7 +241,7 @@ internal class SkydivePeer(private val owner: SkydiveForeground, private val tas
                 live = true
                 capturer.startCapture(size.first, size.second, SkydiveVideo.MAX_FPS)
                 main.post { if (!closed) owner.connected() }
-            } catch (_: Exception) { finish("화면을 캡처하지 못했습니다") }
+            } catch (_: Exception) { finish(owner.getString(R.string.capture_failed)) }
         }
     }
 
@@ -267,7 +268,6 @@ internal class SkydivePeer(private val owner: SkydiveForeground, private val tas
     }
 
     companion object {
-        private const val USAGE_LIMIT_MESSAGE = "Skydive 사용 한도에 도달했습니다"
         private var initialized = false
         @Synchronized private fun initialize(context: Context) {
             if (initialized) return

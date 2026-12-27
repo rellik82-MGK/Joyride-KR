@@ -33,12 +33,12 @@ internal data class AccountInfo(val email: String?, val plan: String?, val works
 }
 
 internal data class UsageWindow(val seconds: Long, val percent: Double, val reset: Long) {
-    fun label(): String = when {
-        seconds <= 0 -> "현재 한도"
-        seconds == 604800L -> "주간"
-        seconds % 86400 == 0L -> "${seconds / 86400}일"
-        seconds % 3600 == 0L -> "${seconds / 3600}시간"
-        else -> "${seconds / 60}분"
+    fun label(context: android.content.Context): String = when {
+        seconds <= 0 -> context.getString(R.string.current_limit)
+        seconds == 604800L -> context.getString(R.string.weekly_limit)
+        seconds % 86400 == 0L -> context.getString(R.string.days_limit, seconds / 86400)
+        seconds % 3600 == 0L -> context.getString(R.string.hours_limit, seconds / 3600)
+        else -> context.getString(R.string.minutes_limit, seconds / 60)
     }
     fun resetLabel(): String? = if (reset <= 0) null else
         DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(reset * 1000))

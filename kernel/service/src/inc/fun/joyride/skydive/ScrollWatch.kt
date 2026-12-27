@@ -1,9 +1,10 @@
 package inc.`fun`.joyride.skydive
 
+import inc.`fun`.joyride.R
 import kotlin.math.abs
 
-internal enum class SwipeDirection(val instruction: String) {
-    UP("위로"), DOWN("아래로"), LEFT("왼쪽으로"), RIGHT("오른쪽으로")
+internal enum class SwipeDirection(val instruction: Int) {
+    UP(R.string.swipe_up), DOWN(R.string.swipe_down), LEFT(R.string.swipe_left), RIGHT(R.string.swipe_right)
 }
 
 // Confined to the main thread. A completed gesture is not evidence that content moved.

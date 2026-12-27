@@ -121,8 +121,8 @@ internal class WelcomeView(context: Context, opened: Boolean, private val next: 
     }
     private val greeting = introLine(context.getString(R.string.greeting))
     private val description = introLine(SpannableStringBuilder()
-        .append("휴대폰으로 할 일을 말씀해 주세요. ")
-        .append("제가 빠르게 처리할게요.", glow, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE))
+        .append(context.getString(R.string.intro_lead))
+        .append(context.getString(R.string.intro_emphasis), glow, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE))
     private val pulse = ValueAnimator.ofFloat(1f, 0f).apply {
         duration = 1600L
         repeatMode = ValueAnimator.REVERSE
@@ -142,11 +142,11 @@ internal class WelcomeView(context: Context, opened: Boolean, private val next: 
         visibility = INVISIBLE
         addView(copy)
     }
-    private val hint = context.label("파란 점을 끌어 포장을 열어 보세요").apply {
+    private val hint = context.label(context.getString(R.string.open_pouch)).apply {
         minimumHeight = context.dp(48)
         gravity = Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM
     }
-    private val action = context.pill("다음", tap = next).apply { visibility = INVISIBLE }
+    private val action = context.pill(context.getString(R.string.next), tap = next).apply { visibility = INVISIBLE }
     private val still = context.still()
     private var art: SkyView? = null
     private var ready = false
@@ -260,7 +260,7 @@ internal class SetupView(
     private val heading = context.title("")
     private val detail = context.label("").apply { accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE }
     private val action = context.pill("", tap = primary)
-    private val later = context.pill("나중에 하기", false, skip)
+    private val later = context.pill(context.getString(R.string.skip), false, skip)
     private val center: FrameLayout
 
     init {
@@ -268,7 +268,7 @@ internal class SetupView(
         setPagePadding(top = context.dp(4))
         addView(ImageButton(context).apply {
             setImageResource(R.drawable.back)
-            contentDescription = "뒤로"
+            contentDescription = context.getString(R.string.back)
             background = null
             setOnClickListener { back() }
         }, LayoutParams(context.dp(48), context.dp(48)).apply { marginStart = -context.dp(18) })
@@ -397,16 +397,16 @@ private class SkydiveAccessView(context: Context, switch: () -> Unit) :
     fun show(signing: Boolean, finishing: Boolean, canResume: Boolean, error: String?) {
         title.setText(if (signing) R.string.switch_account else R.string.skydive_access_title)
         detail.text = when {
-            signing && !finishing -> "브라우저에서 로그인을 마친 후 여기로 돌아오세요."
+            signing && !finishing -> context.getString(R.string.browser_return)
             signing || !error.isNullOrEmpty() -> error
             else -> context.getText(R.string.skydive_access_detail)
         }
         detail.visibility = if (detail.text.isEmpty()) GONE else VISIBLE
         action.text = when {
-            finishing -> "로그인을 마치는 중…"
+            finishing -> context.getString(R.string.finishing_login)
             !signing -> context.getString(R.string.switch_account)
-            canResume -> "로그인 계속하기"
-            else -> "로그인 화면을 여는 중…"
+            canResume -> context.getString(R.string.resume_login)
+            else -> context.getString(R.string.opening_login)
         }
         action.isEnabled = !signing || canResume
         action.alpha = if (action.isEnabled) 1f else .6f
@@ -499,7 +499,7 @@ internal class HomeView(context: Context, start: () -> Unit, options: (View) -> 
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             setPagePadding()
-            addView(context.label("디스코드 참여하기", color = ink, weight = 600).apply {
+            addView(context.label(context.getString(R.string.discord), color = ink, weight = 600).apply {
                 setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.external, 0)
                 compoundDrawablePadding = context.dp(4)
                 minimumHeight = context.dp(48)
@@ -549,13 +549,13 @@ internal class HomeView(context: Context, start: () -> Unit, options: (View) -> 
     }
 
     fun showDictation(text: String) {
-        if (button.contentDescription == "받아쓰기 취소") {
+        if (button.contentDescription == context.getString(R.string.cancel_dictation)) {
             if (status.text != text) status.text = text
             return
         }
         show(false, false, text)
-        button.text = "취소"
-        button.contentDescription = "받아쓰기 취소"
+        button.text = context.getString(R.string.cancel)
+        button.contentDescription = context.getString(R.string.cancel_dictation)
         button.isLongClickable = false
         menu.visibility = INVISIBLE
         status.accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_NONE
@@ -570,7 +570,7 @@ internal class HomeView(context: Context, start: () -> Unit, options: (View) -> 
         }
         (art.getChildAt(0) as? SkyView)?.setLive(live)
         status.accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
-        button.text = if (live) "중지" else "시작"
+        button.text = if (live) context.getString(R.string.stop) else context.getString(R.string.start)
         button.contentDescription = context.getString(if (live) R.string.stop_session else R.string.start_voice)
         button.isEnabled = live || !pending
         button.isLongClickable = !live && !pending

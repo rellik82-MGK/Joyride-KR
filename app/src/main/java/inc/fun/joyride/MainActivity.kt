@@ -195,21 +195,21 @@ class MainActivity : ComponentActivity() {
         if (page == Page.ACCESS && (accessStep != AccessStep.INTRO || pendingStart) && controlsEnabled) return finishSetup()
         when (val view = current) {
             is SetupView -> if (page == Page.SIGN_IN) {
-                val title = "ChatGPT와 함께해요"
-                if (finishingLogin) view.show(title, getString(R.string.sharing_notice), "로그인을 마치는 중…", busy = true)
-                else if (signing) view.show(title, "브라우저에서 로그인을 마친 후 여기로 돌아오세요.",
-                    if (browserUrl == null) "로그인 화면을 여는 중…" else "로그인 계속하기", busy = browserUrl == null)
+                val title = getString(R.string.powered)
+                if (finishingLogin) view.show(title, getString(R.string.sharing_notice), getString(R.string.finishing_login), busy = true)
+                else if (signing) view.show(title, getString(R.string.browser_return),
+                    if (browserUrl == null) getString(R.string.opening_login) else getString(R.string.resume_login), busy = browserUrl == null)
                 else view.show(title,
                     signInError ?: getString(R.string.sharing_notice),
-                    if (login.signedIn) "계속" else "ChatGPT로 로그인")
+                    if (login.signedIn) getString(R.string.continue_label) else getString(R.string.login_button))
             } else {
-                val title = "앱을 대신 조작할 수 있어요"
+                val title = getString(R.string.use_apps)
                 val controls = getString(R.string.controls_name)
-                if (controlsEnabled) view.show(title, "접근성 설정에서 언제든지 $controls 기능을 끌 수 있습니다.", "계속")
+                if (controlsEnabled) view.show(title, getString(R.string.disable_controls, controls), getString(R.string.continue_label))
                 else if (accessStep != AccessStep.INTRO)
                     view.showAccessHelp(accessStep == AccessStep.RETRY, ::openAppInfo, ::showAccessGuide, accessGuide)
                 else view.show(title, getString(R.string.enable_controls, controls),
-                    "앱 접근 허용", canSkip = true)
+                    getString(R.string.enable_apps), canSkip = true)
             }
             is HomeView -> {
                 if (google != null) return showListening(listening)
@@ -245,7 +245,7 @@ class MainActivity : ComponentActivity() {
         try {
             startActivity(Intent(Intent.ACTION_VIEW, uri))
         } catch (_: ActivityNotFoundException) {
-            Toast.makeText(this, "웹 브라우저가 필요합니다.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.browser_required), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -273,7 +273,7 @@ class MainActivity : ComponentActivity() {
             try {
                 browserUrl?.let { openSignIn(it) }
             } catch (_: ActivityNotFoundException) {
-                Toast.makeText(this, "웹 브라우저가 필요합니다.", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, getString(R.string.browser_required), Toast.LENGTH_LONG).show()
             }
             return
         }
@@ -315,12 +315,12 @@ class MainActivity : ComponentActivity() {
                 finishingLogin = false
                 signInError = when (failure) {
                     null -> null
-                    is ActivityNotFoundException -> "웹 브라우저가 필요합니다."
-                    is ChatLogin.Denied -> "로그인을 완료하지 못했습니다. 다시 시도하세요."
-                    is UnknownHostException -> "OpenAI에 연결할 수 없습니다. 인터넷 연결을 확인하세요."
-                    is TimeoutCancellationException, is java.net.SocketTimeoutException -> "로그인 시간이 초과되었습니다. 다시 시도하세요."
-                    is ChatLogin.ExchangeFailed -> "OpenAI 로그인에 실패했습니다(HTTP ${failure.status}). 다시 시도하세요."
-                    else -> "브라우저에서 로그인 상태를 확인하고 다시 시도하세요."
+                    is ActivityNotFoundException -> getString(R.string.browser_required)
+                    is ChatLogin.Denied -> getString(R.string.login_failed)
+                    is UnknownHostException -> getString(R.string.offline)
+                    is TimeoutCancellationException, is java.net.SocketTimeoutException -> getString(R.string.login_expired)
+                    is ChatLogin.ExchangeFailed -> getString(R.string.login_http, failure.status)
+                    else -> getString(R.string.check_login)
                 }
                 if (failure != null) android.util.Log.w("Joyride", "Sign-in failed: " + failure.javaClass.simpleName)
                 visible.value?.refresh()
@@ -338,7 +338,7 @@ class MainActivity : ComponentActivity() {
             startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
             accessStep = AccessStep.RETRY
         } catch (_: ActivityNotFoundException) {
-            Toast.makeText(this, "Joyride 아이콘을 길게 누른 다음 앱 정보를 선택하세요.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.long_press_info), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -353,7 +353,7 @@ class MainActivity : ComponentActivity() {
             Toast.makeText(this, getString(hint, getString(R.string.controls_name)),
                 Toast.LENGTH_LONG).show()
         } catch (_: ActivityNotFoundException) {
-            Toast.makeText(this, "안드로이드 설정에서 접근성을 여세요.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.accessibility_settings), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -371,9 +371,27 @@ class MainActivity : ComponentActivity() {
         if (resumeStart) startSession(pendingTask)
     }
 
+    private fun chooseLanguage() {
+        val tags = listOf("ko", "en")
+        val selected = if (getString(R.string.dictation_locale) == "ko-KR") 0 else 1
+        dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.choose_language)
+            .setSingleChoiceItems(arrayOf("한국어", "English"), selected) { picker, index ->
+                picker.dismiss()
+                getSystemService(android.app.LocaleManager::class.java)!!.applicationLocales =
+                    android.os.LocaleList.forLanguageTags(tags[index])
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
     private fun options(anchor: View) {
         if (pendingStart || signing || popup != null) return
         val options = PopupMenu(this, anchor, Gravity.END, 0, R.style.InstantPopupMenu)
+        options.menu.add(R.string.language).setOnMenuItemClickListener {
+            chooseLanguage()
+            true
+        }
         if (live) {
             options.menu.add(R.string.next_command).setOnMenuItemClickListener {
                 dictate()
@@ -398,7 +416,7 @@ class MainActivity : ComponentActivity() {
                 true
             }
         }
-        options.menu.add("계정 관리").setOnMenuItemClickListener {
+        options.menu.add(getString(R.string.accounts)).setOnMenuItemClickListener {
             manageAccounts()
             true
         }
@@ -448,7 +466,7 @@ class MainActivity : ComponentActivity() {
         val label = TextView(this).apply {
             setTextColor(Color.WHITE)
             textSize = 14f
-            text = "받아쓰기 준비 중…"
+            text = getString(R.string.preparing_dictation)
             gravity = Gravity.CENTER
             includeFontPadding = false
             maxLines = 2
@@ -476,7 +494,7 @@ class MainActivity : ComponentActivity() {
             textSize = 24f
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
-            contentDescription = "받아쓰기 취소"
+            contentDescription = getString(R.string.cancel_dictation)
             setOnClickListener {
                 if (google != null) endDictation() else if (!pendingStart) finish()
             }
@@ -532,7 +550,7 @@ class MainActivity : ComponentActivity() {
             if (visible.value === this) dictate() else resumeDictation = true
         } else {
             hideBar()
-            Toast.makeText(this, "받아쓰려면 마이크 권한을 허용하세요.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.mic_permission), Toast.LENGTH_LONG).show()
             editCommand()
         }
     }
@@ -546,12 +564,12 @@ class MainActivity : ComponentActivity() {
             microphone.launch(permission)
             return
         }
-        showListening("마이크 준비 중…")
+        showListening(getString(R.string.preparing_mic))
         val session = GoogleCommand(this, compact = bar != null, progress = { ticks ->
             val title = getString(R.string.dictate_auto)
-            showListening("$title\n${ticks / 10}.${ticks % 10}초")
+            showListening(getString(R.string.listening_countdown, title, ticks / 10, ticks % 10))
         }) { text, error ->
-            if (text == null) endDictation("음성을 인식하지 못했습니다. 다시 시도하세요. ($error)")
+            if (text == null) endDictation(getString(R.string.speech_error, error))
             else {
                 endDictation(submit = true)
                 startSession(text)
@@ -569,7 +587,7 @@ class MainActivity : ComponentActivity() {
         countdown?.visibility = View.GONE
         SkydiveForeground.active?.pauseForDictation(false)
         if (bar != null) {
-            if (submit) bar?.text = "명령 전달 중…"
+            if (submit) bar?.text = getString(R.string.sending)
             else if (error == null) finish()
             else {
                 bar?.text = error

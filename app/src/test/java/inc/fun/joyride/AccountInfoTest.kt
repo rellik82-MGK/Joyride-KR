@@ -24,7 +24,7 @@ class AccountInfoTest {
           "primary_window":{"limit_window_seconds":18000,"used_percent":0,"reset_at":1700000000},
           "secondary_window":{"limit_window_seconds":604800,"used_percent":98.5}}}"""))
         assertEquals("pro", usage.plan)
-        assertEquals(listOf("5시간","주간"), usage.windows.map { it.label() })
+        assertEquals(listOf(18000L,604800L), usage.windows.map { it.seconds })
         assertEquals(listOf(0.0,98.5), usage.windows.map { it.percent })
         assertNotNull(usage.windows.first().resetLabel())
         assertNull(usage.windows.last().resetLabel())
